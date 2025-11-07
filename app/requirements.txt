@@ -1,0 +1,14 @@
+# Dépendances de l'API (main.py)
+fastapi
+uvicorn[standard]
+redis
+python-dotenv
+
+# Dépendances de l'ingestion (ingest.py) et du RAG
+langchain
+langchain-community
+faiss-cpu
+sentence-transformers
+pypdf
+google-generativeai
+langchain-text-splitters

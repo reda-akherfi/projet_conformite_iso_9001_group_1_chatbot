@@ -1,0 +1,41 @@
+services:
+  # Service 1: Ingestion (s'exécute en premier, puis s'arrête)
+  ingest:
+    build:
+      context: ./app # Utilise le MÊME Dockerfile que l'api
+    volumes:
+      # Monte le code de l'app (pour écrire l'index)
+      - ./app:/code
+      # Monte les PDF (en lecture seule)
+      - ./source_documents:/source_documents:ro
+    # Change la commande par défaut (n'exécute PAS uvicorn)
+    command: ["python", "ingest.py"]
+
+  # Service 2: Notre API FastAPI
+  api:
+    build:
+      context: ./app
+    ports:
+      - "8000:8000"
+    volumes:
+      # Monte le code de l'app (pour le hot-reloading)
+      - ./app:/code
+    env_file:
+      - ./app/.env
+    # L'API ne démarrera que si le service 'ingest' s'est terminé avec succès
+    depends_on:
+      ingest:
+        condition: service_completed_successfully
+      redis:
+        condition: service_started
+
+  # Service 3: La base de données Redis
+  redis:
+    image: "redis:alpine"
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+volumes:
+  redis_data:
